@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { demoScan, missingFields } from "./scan";
+import { demoScan, isComplete, missingFields } from "./scan";
 
 describe("certificate scan", () => {
   it("never claims verification", () => {
@@ -17,6 +17,14 @@ describe("certificate scan", () => {
       missing: ["serial"],
       filled: 1,
       total: 2,
+    });
+    expect(isComplete(["issuer", "serial"], { issuer: "acme", serial: "  " })).toEqual({
+      ok: true,
+      complete: false,
+    });
+    expect(isComplete(["issuer", "serial"], { issuer: "acme", serial: "A-1" })).toEqual({
+      ok: true,
+      complete: true,
     });
   });
 });
