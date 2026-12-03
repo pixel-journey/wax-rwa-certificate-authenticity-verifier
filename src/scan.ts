@@ -47,3 +47,13 @@ export function missingFields(
     total: required.length,
   };
 }
+
+/** True when every required key is present and non-blank. */
+export function isComplete(
+  required: readonly string[],
+  have: Readonly<Record<string, string>>
+): { ok: false; reason: string } | { ok: true; complete: boolean } {
+  const row = missingFields(required, have);
+  if (!row.ok) return row;
+  return { ok: true, complete: row.missing.length === 0 };
+}
