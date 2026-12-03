@@ -1,4 +1,8 @@
-/** There is no camera and no asset row. This cannot verify a tag. */
+/**
+ * Certificate field checklist (educational).
+ * There is no camera and no AtomicAssets row. This cannot verify a tag.
+ */
+
 export type DemoScan = {
   demo: true;
   verified: false;
@@ -10,5 +14,36 @@ export function demoScan(): DemoScan {
     demo: true,
     verified: false,
     reason: "no camera and no AtomicAssets row",
+  };
+}
+
+const KEY = /^[a-z][a-z0-9_]{0,31}$/;
+
+/**
+ * Which required certificate keys are missing or blank.
+ * Does not verify signatures, issuers, or chain state.
+ */
+export function missingFields(
+  required: readonly string[],
+  have: Readonly<Record<string, string>>
+): { ok: false; reason: string } | { ok: true; missing: string[]; filled: number; total: number } {
+  if (required.length < 1 || required.length > 16) {
+    return { ok: false, reason: "pass 1 to 16 keys" };
+  }
+  const seen = new Set<string>();
+  for (const key of required) {
+    if (!KEY.test(key)) return { ok: false, reason: `${key} is not a field name` };
+    if (seen.has(key)) return { ok: false, reason: `${key} is repeated` };
+    seen.add(key);
+  }
+  const missing = required.filter((key) => {
+    const value = have[key];
+    return typeof value !== "string" || value.trim() === "";
+  });
+  return {
+    ok: true,
+    missing,
+    filled: required.length - missing.length,
+    total: required.length,
   };
 }
