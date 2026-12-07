@@ -67,3 +67,13 @@ export function isIncomplete(
   if (!row.ok) return row;
   return { ok: true, incomplete: !row.complete };
 }
+
+/** True when no required key is filled (all missing or blank). */
+export function isEmptyCertificate(
+  required: readonly string[],
+  have: Readonly<Record<string, string>>
+): { ok: false; reason: string } | { ok: true; empty: boolean } {
+  const row = missingFields(required, have);
+  if (!row.ok) return row;
+  return { ok: true, empty: row.filled === 0 };
+}
