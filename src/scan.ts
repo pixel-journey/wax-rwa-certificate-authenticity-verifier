@@ -77,3 +77,13 @@ export function isEmptyCertificate(
   if (!row.ok) return row;
   return { ok: true, empty: row.filled === 0 };
 }
+
+/** How many required keys are still missing or blank. */
+export function missingCount(
+  required: readonly string[],
+  have: Readonly<Record<string, string>>
+): { ok: false; reason: string } | { ok: true; count: number } {
+  const row = missingFields(required, have);
+  if (!row.ok) return row;
+  return { ok: true, count: row.missing.length };
+}
