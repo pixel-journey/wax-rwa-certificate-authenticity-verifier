@@ -57,3 +57,13 @@ export function isComplete(
   if (!row.ok) return row;
   return { ok: true, complete: row.missing.length === 0 };
 }
+
+/** True when at least one required key is missing or blank. */
+export function isIncomplete(
+  required: readonly string[],
+  have: Readonly<Record<string, string>>
+): { ok: false; reason: string } | { ok: true; incomplete: boolean } {
+  const row = isComplete(required, have);
+  if (!row.ok) return row;
+  return { ok: true, incomplete: !row.complete };
+}
